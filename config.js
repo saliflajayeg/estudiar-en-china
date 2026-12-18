@@ -4,6 +4,6 @@ window.CONFIG = {
   telefono: '+90 546 617 55 01',
   oficina: 'Cruce de los semáforos de Banapá, junto al Ministerio de Hacienda · Malabo',
   horario: 'Lunes a viernes, de 8:00 a 13:00',
-  cambio: 90,          // 1 yuan (¥) = 90 FCFA. Actualizar si cambia mucho
+  cambio: 100,         // 1 yuan (¥) = 100 FCFA. Cambio fijo con margen: el real sube y baja, pero no suele pasar de 100
   redondeo: 5000       // los precios en FCFA se redondean a este múltiplo
 };
