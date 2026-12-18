@@ -13,7 +13,7 @@ const SINON = {medico: 'medicina', doctor: 'medicina', abogado: 'derecho', aboga
 const VACIAS = new Set(['de', 'la', 'el', 'en', 'y', 'del', 'las', 'los', 'a', 'para', 'e', 'ingenieria']);
 // Sin búsqueda: primero las carreras más conocidas, una universidad de cada, empezando por lo que hay en inglés
 const PEDIDAS = ['Medicina', 'Ingeniería informática', 'Administración de empresas', 'Derecho', 'Ingeniería civil', 'Enfermería', 'Comercio internacional', 'Farmacia', 'Arquitectura', 'Ingeniería eléctrica', 'Economía', 'Odontología', 'Ingeniería mecánica', 'Contabilidad', 'Relaciones internacionales', 'Salud pública'];
-const est = {nivel: 'B', q: '', idioma: '', uni: '', area: '', orden: '', ver: 12, mon: 'F'};
+const est = {nivel: 'B', q: '', idioma: '', uni: '', ciudad: '', area: '', orden: '', ver: 12, mon: 'F'};
 let elec = [];
 try { elec = JSON.parse(localStorage.getItem('china-eleccion') || '[]').filter(k => P.some(p => p.key === k)); } catch {}
 
@@ -43,7 +43,7 @@ function filtra(todos) {
   const porPrecio = (a, b) => (a.y ?? 1e9) - (b.y ?? 1e9), porNombre = (a, b) => a.n.localeCompare(b.n, 'es'), porIngles = (a, b) => (b.idioma === 'EN') - (a.idioma === 'EN');
   const pts = P.map(p => [p, q ? puntos(p, q) : 1]), soloEs = pts.some(x => x[1] > 1);
   const l = pts.filter(x => !soloEs || x[1] > 1)
-    .filter(([p, s]) => s && (todos || p.nivel === est.nivel) && (!est.idioma || p.idioma === est.idioma) && (!est.uni || p.u.id === est.uni) && (!est.area || p.area === est.area))
+    .filter(([p, s]) => s && (todos || p.nivel === est.nivel) && (!est.idioma || p.idioma === est.idioma) && (!est.uni || p.u.id === est.uni) && (!est.ciudad || p.u.ciudad === est.ciudad) && (!est.area || p.area === est.area))
     .sort(([a, s], [b, z]) => est.orden === 'p' ? porPrecio(a, b) || porNombre(a, b) : est.orden === 'n' ? porNombre(a, b) || porPrecio(a, b)
       : z - s || (q ? porPrecio(a, b) || porNombre(a, b) : porIngles(a, b) || porNombre(a, b) || porPrecio(a, b)))
     .map(x => x[0]);
@@ -63,7 +63,7 @@ function pinta() {
   $('#cuenta').textContent = r.length ? `${r.length} ${r.length === 1 ? 'opción' : 'opciones'} en ${unis} ${unis === 1 ? 'universidad' : 'universidades'}${isFinite(min) ? `, desde ${din(min)}` : ''}` : '';
   $('#lista').innerHTML = r.slice(0, est.ver).map(fila).join(''); $('#lista').hidden = !r.length;
   $('#mas').hidden = r.length <= est.ver;
-  $('#limpiar').hidden = !(est.q || est.idioma || est.uni || est.area);
+  $('#limpiar').hidden = !(est.q || est.idioma || est.uni || est.ciudad || est.area);
   const v = $('#vacio'); v.hidden = !!r.length; v.textContent = '';
   if (!r.length) {
     const otros = filtra(true), h = document.createElement('h3'), p = document.createElement('p'), b = document.createElement(otros.length ? 'button' : 'a');
@@ -76,7 +76,7 @@ function pinta() {
   }
   $$('[data-nivel]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nivel === est.nivel));
   $$('[data-moneda]').forEach(b => b.setAttribute('aria-pressed', b.dataset.moneda === est.mon));
-  for (const k of ['idioma', 'uni', 'area', 'orden']) $('#f-' + k).value = est[k];
+  for (const k of ['idioma', 'ciudad', 'uni', 'area', 'orden']) $('#f-' + k).value = est[k];
 }
 function enlace() {                                       // la búsqueda queda en la dirección, para poder compartirla
   const u = new URLSearchParams(); for (const k of ['q', 'idioma', 'uni', 'area', 'orden']) if (est[k]) u.set(k, est[k]);
@@ -99,7 +99,7 @@ function sugiere() {
   $('#sug').innerHTML = l.map(([n, e], i) => `<li role="option" id="s${i}" aria-selected="false" data-n="${n}"><span>${n}</span><small>${e.u.size} ${e.u.size === 1 ? 'universidad' : 'universidades'}</small></li>`).join('');
   cierra(!l.length);
 }
-function busca(t) { $('#q').blur(); pon({q: t.trim(), uni: '', area: '', idioma: ''}, true); }
+function busca(t) { $('#q').blur(); pon({q: t.trim(), uni: '', ciudad: '', area: '', idioma: ''}, true); }
 $('#q').addEventListener('input', sugiere); $('#q').addEventListener('focus', sugiere); $('#q').addEventListener('blur', () => cierra());
 $('#q').addEventListener('keydown', e => {
   const l = $$('#sug li'); if ($('#sug').hidden || !l.length) return;
@@ -184,16 +184,17 @@ document.addEventListener('click', e => {
   if ('cerrar' in d) b.closest('dialog').close();
   else if (d.nivel) pon({nivel: d.nivel, q: $('#q').value.trim()});
   else if (d.moneda) { est.mon = d.moneda; pinta(); pintaUnis(); pintaPedidas(); pintaElec(); calcula(); }
-  else if (d.ver) { const [nivel, idioma] = d.ver.split(','); pon({nivel, idioma, q: '', uni: '', area: ''}, true); }
-  else if (d.carreras) { $('#d-uni').close(); pon({nivel: 'B', uni: d.carreras, q: '', idioma: '', area: ''}, true); }
-  else if (d.busca) pon({nivel: 'B', q: d.busca, uni: '', area: '', idioma: ''}, true);
+  else if (d.ver) { const [nivel, idioma] = d.ver.split(','); pon({nivel, idioma, q: '', uni: '', ciudad: '', area: ''}, true); }
+  else if (d.carreras) { $('#d-uni').close(); pon({nivel: 'B', uni: d.carreras, ciudad: '', q: '', idioma: '', area: ''}, true); }
+  else if (d.busca) pon({nivel: 'B', q: d.busca, uni: '', ciudad: '', area: '', idioma: ''}, true);
+  else if (d.ciudad) pon({nivel: 'B', ciudad: d.ciudad, uni: '', q: '', idioma: '', area: ''}, true);
   else if (d.uni) abreUni(d.uni);
   else if (d.elige) elige(+d.elige);
   else if (b.id === 'bandeja') abre('#d-elec');
   else if (b.id === 'mas') { const n = est.ver; est.ver += 24; pinta(); $$('#lista .elige')[n]?.focus({preventScroll: true}); }
-  else if (b.id === 'limpiar') pon({q: '', idioma: '', uni: '', area: ''});
+  else if (b.id === 'limpiar') pon({q: '', idioma: '', uni: '', ciudad: '', area: ''});
 });
-for (const k of ['idioma', 'uni', 'area', 'orden']) $('#f-' + k).addEventListener('change', e => pon({[k]: e.target.value}));
+for (const k of ['idioma', 'ciudad', 'uni', 'area', 'orden']) $('#f-' + k).addEventListener('change', e => pon({[k]: e.target.value, ...(k === 'uni' && {ciudad: ''}), ...(k === 'ciudad' && {uni: ''})}));
 
 // ---- Cita
 const fc = $('#form-cita'), hoy = new Date(); fc.dia.min = new Date(hoy - hoy.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -206,12 +207,13 @@ fc.addEventListener('submit', e => {
 
 // ---- Arranque
 $('#f-uni').innerHTML += U.map(u => `<option value="${u.id}">${u.nombre}</option>`).join('');
+$('#f-ciudad').innerHTML += [...new Set(U.map(u => u.ciudad))].sort().map(c => `<option>${c}</option>`).join('');
 $('#f-area').innerHTML += Object.entries(AREAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 $('#c-uni').innerHTML = U.filter(u => u.res).map(u => `<option value="${u.id}">${u.nombre}</option>`).join(''); $('#c-uni').value = 'HEU';
 $('#fuentes').innerHTML = U.map(u => `<li><a href="${u.web}" target="_blank" rel="noopener">${u.nombre}</a>, ${u.curso ? (/\d/.test(u.curso) ? 'curso ' : '') + u.curso : 'precio pendiente de confirmar'}</li>`).join('');
 $$('[data-n]').forEach(e => { const [n, i] = e.dataset.n.split('-'); e.textContent = P.filter(p => p.nivel === n && p.idioma === i).length; });
 $('[data-cambio]').textContent = C.cambio; $('[data-oficina]').textContent = C.oficina; $('[data-horario]').textContent = C.horario; $('[data-tel]').textContent = C.telefono; for (const a of $$('[data-wa]')) { a.target = '_blank'; a.rel = 'noopener'; a.href = wa('Hola, quiero información para estudiar en China.'); }
-const url = new URLSearchParams(location.search), valido = {nivel: 'BML', idioma: ['EN', 'ZH'], uni: U.map(u => u.id), area: Object.keys(AREAS), orden: 'pn'};
+const url = new URLSearchParams(location.search), valido = {nivel: 'BML', idioma: ['EN', 'ZH'], uni: U.map(u => u.id), ciudad: U.map(u => u.ciudad), area: Object.keys(AREAS), orden: 'pn'};
 for (const [k, v] of Object.entries(valido)) if (url.get(k) && v.includes(url.get(k))) est[k] = url.get(k);
 est.q = (url.get('q') || '').slice(0, 60); $('#q').value = est.q;
 pinta(); pintaUnis(); pintaPedidas(); pintaElec(); calcula();
@@ -224,6 +226,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#menu')
 const vista = new IntersectionObserver(es => es.forEach(e => { const a = $(`#menu a[href="#${e.target.id}"]`); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), {rootMargin: '-45% 0px -50%'});
 $$('main section[id]').forEach(s => vista.observe(s));
 let grados = '';
-const reloj = () => { $('#ahora').textContent = `Ahora en Harbin: ${new Date().toLocaleTimeString('es', {timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit'})}${grados}. Son 7 horas más que en Malabo.`; };
+const reloj = () => { $('#ahora').textContent = `Ahora en Beijing: ${new Date().toLocaleTimeString('es', {timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit'})}${grados}. Son 7 horas más que en Malabo.`; };
 reloj(); setInterval(reloj, 3e4);
-fetch('https://api.open-meteo.com/v1/forecast?latitude=45.8&longitude=126.53&current=temperature_2m').then(r => r.json()).then(j => { grados = ` y ${Math.round(j.current.temperature_2m)} °C`.replace('-', '−'); reloj(); }).catch(() => {});
+fetch('https://api.open-meteo.com/v1/forecast?latitude=39.9&longitude=116.4&current=temperature_2m').then(r => r.json()).then(j => { grados = ` y ${Math.round(j.current.temperature_2m)} °C`.replace('-', '−'); reloj(); }).catch(() => {});

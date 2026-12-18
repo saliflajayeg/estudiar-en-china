@@ -132,16 +132,15 @@ select:hover,#form-cita input:hover{border-color:var(--tinta)}
 .tabla th small{display:block;font-size:.9rem;color:var(--tinta2);margin-top:2px}
 
 /* Ciudades */
-.mosaico{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,52px);margin-top:34px}
-.mosaico article{display:flex;flex-direction:column}
-.fotos{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:14px;overflow:hidden}
-.fotos img{width:100%;height:100%;object-fit:cover}
-.fotos img:first-child{grid-column:1/-1;aspect-ratio:16/8}
-.fotos img:not(:first-child){aspect-ratio:3/2}
-.fotos.una img{aspect-ratio:auto;min-height:100%}
-.mosaico h3{font-size:1.5rem;margin-top:22px}
-.mosaico p{max-width:58ch;color:var(--tinta2);margin-bottom:0}
-@media(min-width:701px){.mosaico p{min-height:6.4em}}
+.mosaico{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:40px 28px;margin-top:34px}
+.mosaico article{grid-column:span 2;display:flex;flex-direction:column}
+.mosaico article:nth-child(-n+2){grid-column:span 3}
+.mosaico img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:14px}
+.mosaico article:nth-child(-n+2) img{aspect-ratio:16/9}
+.mosaico article>div{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.mosaico h3{font-size:1.35rem;margin:18px 0 6px}
+.mosaico p{max-width:52ch;color:var(--tinta2);margin:0 0 10px}
+.mosaico .enlace{margin-top:auto}
 
 /* Idioma, costes, pasos */
 .idioma{background:var(--hielo)}
@@ -257,7 +256,7 @@ dialog dd{margin:0;font-weight:500}
   .tabla td{padding:0;white-space:normal}.tabla td::before{content:attr(data-t);display:block;font-size:.82rem;color:var(--tinta2)}
 }
 @media(max-width:700px){
-  .dos,.requisitos .dos,.dos-becas,.mosaico{grid-template-columns:minmax(0,1fr)}
+  .dos,.requisitos .dos,.dos-becas{grid-template-columns:minmax(0,1fr)}
   .portada{padding-top:170px;min-height:0}.portada h1{font-size:2.45rem}
   .fondo{object-position:50% 0;height:78%}
   .portada::after{background:linear-gradient(to top,#030B11 22%,rgba(4,18,28,.6) 55%,transparent 85%)}
@@ -267,7 +266,11 @@ dialog dd{margin:0;font-weight:500}
   .cab{flex-direction:column;gap:14px}
   .lista li{grid-template-columns:52px minmax(0,1fr);gap:8px 14px;align-items:start}
   .precio{grid-column:2;text-align:left}.elige{grid-column:2;justify-self:start;padding:0 20px}
-  .fotos.una img{aspect-ratio:4/3;min-height:0}
+  .mosaico{grid-template-columns:minmax(0,1fr);gap:26px}
+  .mosaico article,.mosaico article:nth-child(-n+2){grid-column:auto}
+  .mosaico article:nth-child(n+3){display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px}
+  .mosaico article:nth-child(n+3) img{aspect-ratio:3/4;border-radius:10px}
+  .mosaico article:nth-child(n+3) h3{margin-top:0}
   .barra .boton{padding:0 14px;font-size:.95rem}.marca small{display:none}
   dialog{padding:20px}dialog dl div{grid-template-columns:1fr;gap:0}
 }
