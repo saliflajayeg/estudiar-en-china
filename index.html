@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudiar en China desde Guinea Ecuatorial: carreras y precios en FCFA</title>
+<meta name="description" content="Busca tu carrera en siete universidades públicas de Harbin y Changchun. Compara matrícula, idioma y residencia en FCFA y pide ayuda por WhatsApp.">
+<meta property="og:title" content="Estudiar en China: carreras y precios en FCFA">
+<meta property="og:description" content="Siete universidades públicas de Harbin y Changchun, con los precios de cada carrera.">
+<meta property="og:image" content="https://china.mercadosemu.com/img/compartir.jpg">
+<meta property="og:url" content="https://china.mercadosemu.com/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://china.mercadosemu.com/">
+<meta name="theme-color" content="#0A2233">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&text=%E5%93%88%E5%B7%A5%E5%A4%A7%E7%A8%8B%E9%BB%91%E4%B8%9C%E6%9E%97%E5%8C%BB%E5%90%89%E5%B8%88&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="saltar" href="#carreras">Ir al buscador</a>
+
+<header class="barra">
+  <div class="ancho">
+    <a class="marca" href="#inicio"><img src="img/logo.webp" alt="" width="40" height="40"><span><b>Estudiar en China</b><small>Asesoría de Viajes</small></span></a>
+    <nav aria-label="Secciones">
+      <a href="#carreras">Carreras</a><a href="#universidades">Universidades</a><a href="#costes">Costes</a><a href="#requisitos">Requisitos</a><a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="boton rojo" href="#cita">Pedir cita</a>
+  </div>
+</header>
+
+<main>
+<section class="portada" id="inicio">
+  <picture><source media="(max-width:700px)" srcset="img/hielo-movil.webp"><img class="fondo" src="img/hielo.webp" alt="Palacios de hielo iluminados de colores en el festival de invierno de Harbin" width="1280" height="960" fetchpriority="high"></picture>
+  <div class="ancho">
+    <h1>Estudia en China y mira cuánto cuesta</h1>
+    <p class="bajada">Siete universidades públicas de Harbin y Changchun, con la matrícula de cada carrera en FCFA.</p>
+    <form class="busca" id="busca" role="search">
+      <div class="niveles" role="group" aria-label="Nivel de estudios">
+        <button type="button" data-nivel="B" aria-pressed="true">Grado</button>
+        <button type="button" data-nivel="M" aria-pressed="false">Máster</button>
+        <button type="button" data-nivel="L" aria-pressed="false">Cursos de chino</button>
+      </div>
+      <div class="fila">
+        <label class="campo"><span>¿Qué quieres estudiar?</span><input id="q" type="search" autocomplete="off" placeholder="Medicina, informática, derecho…" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"></label>
+        <button class="boton rojo">Ver carreras</button>
+        <ul id="sug" role="listbox" aria-label="Sugerencias" hidden></ul>
+      </div>
+    </form>
+    <p class="ahora" id="ahora"></p>
+  </div>
+</section>
+
+<section class="buscador" id="carreras">
+  <div class="ancho">
+    <div class="cab"><h2 id="titulo">Carreras de grado</h2>
+      <div class="moneda" role="group" aria-label="Moneda"><button data-moneda="F" aria-pressed="true">FCFA</button><button data-moneda="Y" aria-pressed="false">Yuanes ¥</button></div></div>
+    <div class="filtros">
+      <label>Se estudia en<select id="f-idioma"><option value="">Cualquiera</option><option value="EN">Inglés</option><option value="ZH">Chino</option></select></label>
+      <label>Universidad<select id="f-uni"><option value="">Las siete</option></select></label>
+      <label>Área<select id="f-area"><option value="">Todas</option></select></label>
+      <label>Ordenar por<select id="f-orden"><option value="">Relevancia</option><option value="p">Matrícula más baja</option><option value="n">Nombre</option></select></label>
+      <button class="enlace" id="limpiar" hidden>Quitar filtros</button>
+    </div>
+    <p class="cuenta" id="cuenta" aria-live="polite"></p>
+    <ul class="lista" id="lista"></ul>
+    <div class="vacio" id="vacio" hidden></div>
+    <button class="boton linea" id="mas" hidden>Ver más</button>
+    <p class="nota">Son los precios oficiales de cada universidad y solo incluyen la matrícula. Pueden cambiar hasta que recibas tu carta de admisión. Cambio usado: 1 yuan = <span data-cambio></span> FCFA.</p>
+    <noscript>Activa JavaScript para usar el buscador, o escríbenos al +90 546 617 55 01.</noscript>
+  </div>
+</section>
+
+<section class="hielo" id="universidades">
+  <div class="ancho">
+    <h2>Las siete universidades</h2>
+    <p class="bajada">Cinco están en Harbin y dos en Changchun, en el noreste de China. Toca una para ver sus precios, plazos y condiciones.</p>
+    <div class="unis" id="unis"></div>
+  </div>
+</section>
+
+<section class="idioma">
+  <div class="ancho dos">
+    <div>
+      <h2>¿No hablas chino? Tienes tres caminos</h2>
+      <p>La mayoría de las carreras de grado se imparten en chino. Antes de elegir, decide cómo vas a resolver el idioma.</p>
+    </div>
+    <div class="caminos">
+      <article><h3>Estudiar en inglés</h3><p>Hay <b data-n="B-EN"></b> grados y <b data-n="M-EN"></b> másteres en inglés. Suelen pedir IELTS 6.0 o TOEFL 80.</p><button class="enlace" data-ver="B,EN">Ver grados en inglés</button></article>
+      <article><h3>Un año de chino y después la carrera</h3><p>Cinco de las universidades tienen curso de lengua o curso preuniversitario. Al terminar haces el examen HSK y solicitas el grado.</p><button class="enlace" data-ver="L,ZH">Ver cursos de chino</button></article>
+      <article><h3>Entrar sin nivel de chino</h3><p>La Universidad de Heilongjiang admite sin nivel previo en Lengua y literatura chinas (4 años) y en Comercio internacional (5 años).</p><button class="enlace" data-uni="HLJU">Ver Heilongjiang</button></article>
+    </div>
+  </div>
+</section>
+
+<section class="costes" id="costes">
+  <div class="ancho">
+    <h2>Cuánto cuesta el primer año</h2>
+    <p class="bajada">Elige universidad y mueve la comida según tu ritmo de vida. El cálculo usa las tarifas oficiales más bajas.</p>
+    <div class="dos calc">
+      <form id="calc">
+        <label>Universidad<select id="c-uni"></select></label>
+        <label>Idioma del grado<select id="c-idioma"><option value="ZH">Chino</option><option value="EN">Inglés</option></select></label>
+        <label>Comida al mes <output id="c-com"></output><input id="c-comida" type="range" min="600" max="2000" step="100" value="1000"></label>
+        <p class="nota">Las universidades calculan entre 600 y 1.500 yuanes al mes para comer.</p>
+      </form>
+      <div class="recibo"><dl id="c-filas"></dl><p class="total"><span>Primer año, aproximado</span><strong id="c-total"></strong></p><p class="nota">No incluye billete, visado, examen CSCA, traducciones ni los honorarios de la agencia. Te los damos por escrito en la oficina.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pasos" id="proceso">
+  <div class="ancho">
+    <h2>De Malabo a China, paso a paso</h2>
+    <ol>
+      <li><b>Octubre a enero</b><h3>Elige y reúne papeles</h3><p>Escoges hasta cuatro carreras y preparas pasaporte, diploma y notas.</p></li>
+      <li><b>Enero a junio</b><h3>Haz el examen CSCA</h3><p>Es obligatorio para el grado y casi siempre se hace desde casa, por internet.</p></li>
+      <li><b>Hasta junio</b><h3>Envía la solicitud</h3><p>Cada universidad tiene su plazo. La primera cierra el 31 de mayo.</p></li>
+      <li><b>Junio a agosto</b><h3>Carta y visado</h3><p>Con la carta de admisión y el formulario JW202 se pide el visado de estudiante X1.</p></li>
+      <li><b>Septiembre</b><h3>Empiezan las clases</h3><p>Te registras en la universidad y tramitas el permiso de residencia.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="requisitos" id="requisitos">
+  <div class="ancho dos">
+    <div>
+      <h2>Qué necesitas para el grado</h2>
+      <ul class="checks">
+        <li>Pasaporte en vigor</li>
+        <li>Diploma de bachillerato y notas, legalizados y traducidos al inglés o al chino</li>
+        <li>Resultado del examen CSCA</li>
+        <li>Certificado de idioma: HSK para chino, IELTS o TOEFL para inglés</li>
+        <li>Examen médico en el formulario oficial, con menos de seis meses</li>
+        <li>Certificado de antecedentes penales</li>
+        <li>Carta con tu plan de estudios</li>
+        <li>Justificante de que puedes pagar los estudios</li>
+        <li>Tutor en China si tienes menos de 18 años</li>
+      </ul>
+    </div>
+    <aside class="csca">
+      <h3>El examen CSCA</h3>
+      <p>Es la prueba de acceso al grado para estudiantes extranjeros en China.</p>
+      <dl>
+        <div><dt>Qué entra</dt><dd>Matemáticas para todos. Física o Química según la carrera. Chino si vas a estudiar en chino.</dd></div>
+        <div><dt>En qué idioma</dt><dd>Matemáticas, Física y Química se pueden hacer en inglés.</dd></div>
+        <div><dt>Cuánto cuesta</dt><dd>450 yuanes una asignatura, 700 yuanes dos o más.</dd></div>
+        <div><dt>Cuándo es en 2027</dt><dd>Enero, marzo, abril y junio. Confirma el día en la web oficial.</dd></div>
+      </dl>
+      <a href="https://www.csca.cn" target="_blank" rel="noopener">Web oficial del CSCA</a>
+    </aside>
+  </div>
+</section>
+
+<section class="becas" id="becas">
+  <img src="img/calle.webp" alt="Gente paseando por la calle Central de Harbin en verano" width="900" height="600" loading="lazy">
+  <div>
+    <h2>Becas que existen</h2>
+    <h3>Beca del Gobierno chino</h3>
+    <p>Se pide a través de la Embajada de China, normalmente entre noviembre y febrero. Cubre matrícula, residencia y seguro, y paga 2.500 yuanes al mes en el grado.</p>
+    <h3>Becas de las universidades</h3>
+    <p>El Instituto de Tecnología de Harbin descuenta el 20, 30, 50 o 100 % de la matrícula. La Universidad de Ingeniería de Harbin tiene tres categorías propias.</p>
+    <p class="nota">Las concede cada institución según tus notas. Nadie puede garantizarte una beca.</p>
+  </div>
+</section>
+
+<section class="faq" id="preguntas">
+  <div class="ancho estrecho">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Puedo estudiar Medicina en inglés?</summary><p>Sí, en la Universidad de Jilin (6 años) y en la Universidad Médica de Harbin. Antes de decidirte, comprueba cómo se homologa el título en Guinea Ecuatorial.</p></details>
+    <details><summary>¿Hace mucho frío?</summary><p>Sí. En enero Harbin suele estar por debajo de −15 °C, y los veranos son cálidos. Cuenta con comprar ropa de invierno al llegar.</p></details>
+    <details><summary>¿El precio que veo es el total?</summary><p>No, es la matrícula de un curso. Además pagas la residencia, el seguro y la tasa de solicitud. En la sección de costes puedes sumarlo todo.</p></details>
+    <details><summary>¿La tasa de solicitud se devuelve?</summary><p>No. La cobra la universidad al recibir tu expediente, te admita o no. Va de 260 a 600 yuanes.</p></details>
+    <details><summary>¿Sois parte de las universidades?</summary><p>No. Somos una agencia independiente de Malabo que te ayuda con la elección, los documentos y la solicitud.</p></details>
+    <details><summary>¿Cuánto cobra la agencia?</summary><p>Depende de los trámites que necesites. Te damos el presupuesto por escrito antes de empezar.</p></details>
+  </div>
+</section>
+
+<section class="cita" id="cita">
+  <div class="ancho dos">
+    <div>
+      <h2>Ven a hablar con nosotros</h2>
+      <p>Trae tus notas y una idea de lo que te gustaría estudiar. Miramos contigo qué universidades encajan.</p>
+      <p><b data-oficina></b><br><span data-horario></span></p>
+      <p><a data-wa href="#">WhatsApp <span data-tel></span></a></p>
+    </div>
+    <form id="form-cita">
+      <label>Tu nombre<input name="nombre" required autocomplete="name"></label>
+      <label>¿Qué has terminado?<select name="nivel"><option>Estoy en bachillerato</option><option>Bachillerato terminado</option><option>Grado universitario</option></select></label>
+      <label>Día que prefieres<input name="dia" type="date" required></label>
+      <p class="error" id="cita-error" role="alert" hidden></p>
+      <button class="boton rojo">Enviar por WhatsApp</button>
+      <p class="nota">Se abrirá WhatsApp con el mensaje escrito. Te confirmamos la hora por ahí.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="ancho">
+    <p class="marca"><img src="img/logo.webp" alt="" width="40" height="40" loading="lazy"><span><b>Asesoría de Viajes</b><small>Malabo, Guinea Ecuatorial</small></span></p>
+    <details><summary>De dónde salen los datos</summary><p>Carreras y precios tomados de los catálogos y guías de admisión oficiales, consultados en diciembre de 2026:</p><ul id="fuentes"></ul><p>No representamos a estas universidades ni usamos sus logotipos. Los sellos rojos son un dibujo propio con su abreviatura en chino.</p></details>
+    <details><summary>Autores de las fotos</summary><ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Snow_and_Ice_World_festival_in_Harbin,_China_(3238519038).jpg">Festival de hielo</a>, Rincewind42, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Main_Building_HIT.jpg">Edificio principal del HIT</a>, Mike hangzhou, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Jilin_University_Nanhu_Campus_(20220826164940).jpg">Campus Nanhu de Jilin</a> y <a href="https://commons.wikimedia.org/wiki/File:Central_Street_at_West_13th_St_(20230721112501).jpg">calle Central</a>, N509FZ, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+    </ul><p>Fotos recortadas y comprimidas para la web.</p></details>
+  </div>
+</footer>
+
+<button class="bandeja" id="bandeja" hidden>Tu elección <b id="b-n">0</b></button>
+
+<dialog id="d-uni" aria-labelledby="du-t"><div id="du"></div></dialog>
+<dialog id="d-elec" aria-labelledby="de-t">
+  <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+  <h2 id="de-t">Tu elección</h2>
+  <ul id="de-lista"></ul>
+  <a class="boton rojo" id="de-wa" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+  <p class="nota">Puedes guardar hasta cuatro. Se quedan en este dispositivo.</p>
+</dialog>
+
+<script src="config.js"></script><script src="data/universidades.js"></script><script src="data/carreras.js"></script><script src="app.js"></script>
+</body>
+</html>
