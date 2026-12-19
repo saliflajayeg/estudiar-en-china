@@ -73,7 +73,27 @@ nav [aria-current]{color:#fff;border-color:#F0654F}
 #sug li:hover,#sug [aria-selected=true]{background:var(--hielo)}
 
 /* Más pedidas */
-.pedidas{background:var(--hielo);padding-top:calc(58px + clamp(52px,7vw,88px));padding-bottom:clamp(52px,7vw,88px)}
+.primero{background:var(--hielo);padding-top:calc(58px + clamp(52px,7vw,88px))}
+.primero .checks{margin-top:0}
+.primero .checks li{border-color:#B4D0D8}
+.dos-pasos{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.boton.claro{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
+.boton.claro:hover{background:#fff;color:var(--tinta)}
+.cursos caption{text-align:left;color:var(--tinta2);padding:0 0 12px;font-size:.96rem}
+.cursos{margin-top:44px}
+.cursos td small{display:block;font-size:.85rem;color:var(--tinta2);white-space:normal}
+.cursos .elige{position:relative;z-index:1;padding:0 18px}
+.cursos+.boton{margin-top:22px}
+.previos{margin-top:26px;background:#fff;border-radius:14px;padding:4px 22px}
+.previos summary{font:700 1.06rem var(--t);padding:16px 0;cursor:pointer}
+.cursos caption{caption-side:top}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#calc [hidden]{display:none}
+.mosaico .vida{color:var(--tinta);font-weight:600;font-variant-numeric:tabular-nums}
+.requisitos h2+h3{margin-top:22px}
+.requisitos .checks+h3{margin-top:34px}
+.requisitos h3+.checks{margin-top:6px}
+.pedidas{padding-top:clamp(52px,7vw,88px);padding-bottom:0}
 .pedidas h2{font-size:clamp(1.4rem,2.4vw,1.8rem)}
 .pedidas p{margin:8px 0 0;color:var(--tinta2)}
 .pedidas ul{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px}
@@ -250,6 +270,7 @@ dialog dd{margin:0;font-weight:500}
 @media(max-width:860px){
   .tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .tabla,.tabla tbody{display:block}
+  .cursos caption{display:block;padding:18px 18px 0}
   .tabla tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:18px}
   .tabla tbody tr:first-child{border-top:0}
   .tabla tbody th{grid-column:1/-1;padding:0 0 4px}
@@ -260,7 +281,7 @@ dialog dd{margin:0;font-weight:500}
   .portada{padding-top:170px;min-height:0}.portada h1{font-size:2.45rem}
   .fondo{object-position:50% 0;height:78%}
   .portada::after{background:linear-gradient(to top,#030B11 22%,rgba(4,18,28,.6) 55%,transparent 85%)}
-  .portada .ancho{margin-bottom:-74px}.pedidas{padding-top:calc(74px + 48px)}
+  .portada .ancho{margin-bottom:-74px}.primero{padding-top:calc(74px + 48px)}
   .busca{padding:14px}.fila{flex-direction:column}#sug{top:70px}.niveles button{padding:0 11px}
   .pedidas ul{gap:0 18px}.pedidas b{font-size:1rem}.pedidas span{font-size:.92rem}
   .cab{flex-direction:column;gap:14px}

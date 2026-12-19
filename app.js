@@ -26,6 +26,12 @@ const sello = (u, g = '') => { const c = [...u.sello]; return `<span class="sell
 const dura = p => p.anos === .5 ? 'un semestre' : p.anos ? `${p.anos} ${p.anos === 1 ? 'año' : 'años'}` : '';
 const idi = p => p.idioma === 'EN' ? 'en inglés' : 'en chino';
 
+// ---- Coste de un año: matrícula + 12 meses de alojamiento y gastos + seguro + solicitud
+const residencia = u => u.resa ? u.resa[0] : u.res ? u.res[0] * 12 : null;
+const vida = u => C.vida[u.ciudad];
+const anual = p => p.y + (residencia(p.u) ?? vida(p.u)[1] * 12) + vida(p.u)[0] * 12 + C.seguro + (p.u.sol || 0);
+const CURSO = 'Curso de lengua china';
+
 // ---- Búsqueda
 function puntos(p, q) {                                   // 0 = no coincide, 1 = solo en el nombre original en inglés
   const n = norm(p.n); if (n === q || n === SINON[q]) return 9;
@@ -43,7 +49,7 @@ function filtra(todos) {
   const porPrecio = (a, b) => (a.y ?? 1e9) - (b.y ?? 1e9), porNombre = (a, b) => a.n.localeCompare(b.n, 'es'), porIngles = (a, b) => (b.idioma === 'EN') - (a.idioma === 'EN');
   const pts = P.map(p => [p, q ? puntos(p, q) : 1]), soloEs = pts.some(x => x[1] > 1);
   const l = pts.filter(x => !soloEs || x[1] > 1)
-    .filter(([p, s]) => s && (todos || p.nivel === est.nivel) && (!est.idioma || p.idioma === est.idioma) && (!est.uni || p.u.id === est.uni) && (!est.ciudad || p.u.ciudad === est.ciudad) && (!est.area || p.area === est.area))
+    .filter(([p, s]) => s && (todos ? p.nivel !== 'L' : p.nivel === est.nivel) && (!est.idioma || p.idioma === est.idioma) && (!est.uni || p.u.id === est.uni) && (!est.ciudad || p.u.ciudad === est.ciudad) && (!est.area || p.area === est.area))
     .sort(([a, s], [b, z]) => est.orden === 'p' ? porPrecio(a, b) || porNombre(a, b) : est.orden === 'n' ? porNombre(a, b) || porPrecio(a, b)
       : z - s || (q ? porPrecio(a, b) || porNombre(a, b) : porIngles(a, b) || porNombre(a, b) || porPrecio(a, b)))
     .map(x => x[0]);
@@ -113,14 +119,24 @@ $('#q').addEventListener('keydown', e => {
 $('#sug').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); busca(li.dataset.n); } });
 $('#busca').addEventListener('submit', e => { e.preventDefault(); busca($('#q').value); });
 
+// ---- Año de chino
+let todosCursos = false;
+function pintaCursos() {
+  const l = P.filter(p => p.n === CURSO).sort((a, b) => anual(a) - anual(b)), boton = p => { const on = elec.includes(p.key); return `<button class="elige" data-elige="${p.i}" aria-pressed="${on}" aria-label="${on ? 'Quitar' : 'Elegir'} el curso de chino de ${p.u.nombre}">${on ? 'Elegida' : 'Elegir'}</button>`; };
+  $('#n-cursos').textContent = l.length;
+  $('#cursos').innerHTML = l.slice(0, todosCursos ? 99 : 8).map(p => `<tr><th scope="row">${sello(p.u)}<span><button data-uni="${p.u.id}">${p.u.nombre}</button><small>${p.u.ciudad}${p.nota ? '. ' + p.nota : ''}</small></span></th><td data-t="Matrícula del año"><b>${din(p.y)}</b></td><td data-t="Residencia, 12 meses">${residencia(p.u) ? din(residencia(p.u), 1000) : 'A confirmar'}</td><td data-t="Todo el año, aprox."><b>${din(anual(p), 10000)}</b>${residencia(p.u) ? '' : '<small>con piso alquilado</small>'}</td><td>${boton(p)}</td></tr>`).join('');
+  $('#mas-cursos').hidden = todosCursos; $('#mas-cursos').textContent = `Ver las ${l.length}`;
+  $('#previos').innerHTML = P.filter(p => p.nivel === 'L' && p.n !== CURSO).sort((a, b) => a.y - b.y).map(fila).join('');
+}
 // ---- Universidades
 const deUni = u => P.filter(p => p.u === u);
 const minimo = (u, n = 'B', i) => { const y = deUni(u).filter(p => p.nivel === n && p.y && (!i || p.idioma === i)).map(p => p.y); return y.length ? Math.min(...y) : null; };
+const curso = u => P.find(p => p.u === u && p.n === CURSO)?.y;
 const abre = s => { if (!$(s).open) $(s).showModal(); };
 function pintaUnis() {
   $('#unis').innerHTML = [...U].sort((a, b) => (minimo(a) ?? 1e9) - (minimo(b) ?? 1e9)).map(u => {
     const m = minimo(u), g = deUni(u).filter(p => p.nivel === 'B'), en = g.filter(p => p.idioma === 'EN').length;
-    return `<tr><th scope="row">${sello(u)}<span><button data-uni="${u.id}">${u.nombre}</button><small>${u.ciudad}. ${u.fuerte}</small></span></th><td data-t="Grado desde"><b>${m ? din(m) : 'A confirmar'}</b></td><td data-t="Residencia al mes, desde">${u.res ? din(u.res[0], 1000) : 'A confirmar'}</td><td data-t="Grados en inglés">${en ? `${en} de ${g.length}` : 'No'}</td><td data-t="Último día">${(u.plazo || 'A confirmar').replace(/ de 2027| \(.*/g, '')}</td></tr>`;
+    return `<tr><th scope="row">${sello(u)}<span><button data-uni="${u.id}">${u.nombre}</button><small>${u.ciudad}. ${u.fuerte}</small></span></th><td data-t="Año de chino">${curso(u) ? din(curso(u)) : 'A confirmar'}</td><td data-t="Grado desde"><b>${m ? din(m) : 'A confirmar'}</b></td><td data-t="Residencia, 12 meses">${residencia(u) ? din(residencia(u), 1000) : 'A confirmar'}</td><td data-t="Grados en inglés">${en ? `${en} de ${g.length}` : 'No'}</td><td data-t="Último día, grado">${(u.plazo || 'A confirmar').replace(/ de 2027| \(.*/g, '')}</td></tr>`;
   }).join('');
 }
 function pintaPedidas() {
@@ -131,14 +147,16 @@ function pintaPedidas() {
 }
 function abreUni(id) {
   const u = U.find(x => x.id === id), b = minimo(u), m = minimo(u, 'M'), grados = deUni(u).filter(p => p.nivel === 'B').length;
-  const curso = u.curso ? ` (${/\d/.test(u.curso) ? 'curso ' : ''}${u.curso})` : '';
+  const anyo = u.curso ? ` (${/\d/.test(u.curso) ? 'curso ' : ''}${u.curso})` : '';
   const f = [
-    ['Grado', b ? `Desde ${din(b)} al año${curso}` : 'Precio a confirmar'],
+    curso(u) && ['Año de chino', din(curso(u))],
+    ['Grado', b ? `Desde ${din(b)} al año${anyo}` : 'Precio a confirmar'],
     m && ['Máster', `Desde ${din(m)} al año`],
-    u.res && ['Residencia', `${rango(...u.res)} al mes`],
-    u.seg && ['Seguro médico', `${din(u.seg, 1000)} al año`],
+    residencia(u) && ['Residencia', u.resa ? `${rango(...u.resa)} al año` : `${rango(...u.res)} al mes. Se pagan los 12 meses: desde ${din(residencia(u), 1000)}`],
+    ['Seguro médico', `${din(C.seguro, 1000)} al año`],
+    ['Vivir en ' + u.ciudad, `Unos ${din(vida(u)[0], 1000)} al mes en comida y otros gastos. Una habitación en piso compartido, unos ${din(vida(u)[1], 1000)} al mes. Son estimaciones.`],
     u.sol && ['Tasa de solicitud', `${din(u.sol, 1000)}, no se devuelve`],
-    u.plazo && ['Último día', u.plazo],
+    u.plazo && ['Último día para el grado', u.plazo],
     ['Idioma', u.idioma],
     u.edad && ['Edad y notas', u.edad],
     ['Ten en cuenta', u.ojo]
@@ -151,31 +169,42 @@ function abreUni(id) {
 function pintaElec() {
   const l = elec.map(k => P.find(p => p.key === k)); $('#bandeja').hidden = !l.length; $('#b-n').textContent = l.length;
   $('#de-lista').innerHTML = l.map(p => `<li><div><b>${p.n}</b><p>${p.u.nombre}, ${idi(p)}. ${p.y ? din(p.y) + (p.anos === .5 ? '' : ' al año') : 'Precio a confirmar'}</p></div><button class="enlace" data-elige="${p.i}" aria-label="Quitar ${p.n}">Quitar</button></li>`).join('');
-  $('#de-wa').href = wa('Hola, quiero información para estudiar en China. He elegido:\n' + l.map(p => `- ${p.n} (${{B: 'grado', M: 'máster', L: 'curso'}[p.nivel]}, ${idi(p)}), ${p.u.nombre}${p.y ? `, ${num(p.y)} ¥` : ''}`).join('\n'));
+  $('#de-wa').href = wa('Hola, quiero información para estudiar en China. He elegido:\n' + l.map(p => `- ${p.n} (${p.nivel === 'L' ? dura(p) : {B: 'grado', M: 'máster'}[p.nivel] + ', ' + idi(p)}), ${p.u.nombre}${p.y ? `, ${num(p.y)} ¥` : ''}`).join('\n'));
   if (!l.length && $('#d-elec').open) $('#d-elec').close();
 }
-function elige(i) {
+function elige(i, zona = 'lista') {
   const k = P[i].key;
   if (elec.includes(k)) elec = elec.filter(x => x !== k);
   else if (elec.length < 4) elec.push(k);
   else return abre('#d-elec');
   try { localStorage.setItem('china-eleccion', JSON.stringify(elec)); } catch {}
-  pintaElec(); pinta(); if (!$('#d-elec').open) $(`#lista [data-elige="${i}"]`)?.focus({preventScroll: true});
+  pintaElec(); pinta(); pintaCursos(); if (!$('#d-elec').open) $(`#${zona} [data-elige="${i}"]`)?.focus({preventScroll: true});
 }
 
 // ---- Calculadora
+const pago = (u, t) => t === 'L' ? curso(u) : minimo(u, 'B', t);
+function opciones() {                                     // solo las universidades con precio para lo elegido
+  const t = $('#c-tipo').value, s = $('#c-uni'), antes = s.value, l = U.filter(u => pago(u, t)).sort((a, b) => pago(a, t) - pago(b, t));
+  s.innerHTML = l.map(u => `<option value="${u.id}">${u.nombre} (${u.ciudad})</option>`).join('');
+  if (l.some(u => u.id === antes)) s.value = antes;
+}
+const laUni = () => U.find(x => x.id === $('#c-uni').value);
+function ciudad() { const [c, p] = vida(laUni()); $('#c-comida').value = c; $('#c-piso').value = p; }
 function calcula() {
-  const u = U.find(x => x.id === $('#c-uni').value), s = $('#c-idioma');
-  for (const o of s.options) o.disabled = !minimo(u, 'B', o.value);
-  if (s.selectedOptions[0].disabled) s.value = s.value === 'EN' ? 'ZH' : 'EN';
-  const com = +$('#c-comida').value;
-  const f = [['Matrícula de grado, desde', minimo(u, 'B', s.value)], ['Residencia, 10 meses', u.res[0] * 10], ['Comida, 10 meses', com * 10], [u.seg ? 'Seguro médico' : 'Seguro médico, estimado', u.seg || 800], ['Tasa de solicitud', u.sol]];
-  $('#c-com').textContent = din(com, 1000);
+  const u = laUni(), t = $('#c-tipo').value, casa = $('#c-casa'), hay = residencia(u);
+  casa.options[0].disabled = !hay; if (!hay && casa.value === 'R') { casa.value = 'P'; casa.dataset.forzada = 1; } else if (hay && casa.dataset.forzada) { casa.value = 'R'; delete casa.dataset.forzada; }
+  const piso = casa.value === 'P', com = +$('#c-comida').value, alq = +$('#c-piso').value;
+  $('#l-piso').hidden = !piso;
+  const f = [[t === 'L' ? 'Matrícula del año de chino' : 'Matrícula de grado, desde', pago(u, t)], [piso ? 'Alquiler, 12 meses' : 'Residencia, 12 meses', piso ? alq * 12 : hay], ['Comida y otros gastos, 12 meses', com * 12], ['Seguro médico', C.seguro], ['Tasa de solicitud', u.sol]];
+  $('#c-com').textContent = din(com, 1000); $('#c-pis').textContent = din(alq, 1000);
+  $('#c-nota').textContent = `${piso ? 'El alquiler y los gastos son' : 'Los gastos son'} una estimación para ${u.ciudad}. Mueve la barra si crees que vas a gastar más o menos.${hay ? '' : ' El precio de la residencia de esta universidad está por confirmar.'}`;
   $('#c-filas').innerHTML = f.map(([a, y]) => `<div><dt>${a}</dt><dd>${din(y, 1000)}</dd></div>`).join('');
   $('#c-barra').innerHTML = f.map(x => `<i style="flex:${x[1]}"></i>`).join('');
   $('#c-total').textContent = din(f.reduce((t, x) => t + x[1], 0), 10000);
 }
-$('#calc').addEventListener('input', calcula); $('#calc').addEventListener('submit', e => e.preventDefault());
+$('#calc').addEventListener('input', e => { if (e.target.id === 'c-tipo') opciones(); if (e.target.id === 'c-tipo' || e.target.id === 'c-uni') ciudad(); calcula(); });
+$('#calc').addEventListener('submit', e => e.preventDefault());
+const pintaVida = () => $$('[data-vida]').forEach(e => { e.textContent = `Unos ${din(C.vida[e.dataset.vida][0], 1000)} al mes`; });
 
 // ---- Clics
 document.addEventListener('click', e => {
@@ -183,13 +212,14 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if ('cerrar' in d) b.closest('dialog').close();
   else if (d.nivel) pon({nivel: d.nivel, q: $('#q').value.trim()});
-  else if (d.moneda) { est.mon = d.moneda; pinta(); pintaUnis(); pintaPedidas(); pintaElec(); calcula(); }
+  else if (d.moneda) { est.mon = d.moneda; pinta(); pintaCursos(); pintaUnis(); pintaVida(); pintaPedidas(); pintaElec(); calcula(); }
   else if (d.ver) { const [nivel, idioma] = d.ver.split(','); pon({nivel, idioma, q: '', uni: '', ciudad: '', area: ''}, true); }
   else if (d.carreras) { $('#d-uni').close(); pon({nivel: 'B', uni: d.carreras, ciudad: '', q: '', idioma: '', area: ''}, true); }
   else if (d.busca) pon({nivel: 'B', q: d.busca, uni: '', ciudad: '', area: '', idioma: ''}, true);
   else if (d.ciudad) pon({nivel: 'B', ciudad: d.ciudad, uni: '', q: '', idioma: '', area: ''}, true);
   else if (d.uni) abreUni(d.uni);
-  else if (d.elige) elige(+d.elige);
+  else if (d.elige) elige(+d.elige, b.closest('#lista, #cursos, #previos')?.id);
+  else if (b.id === 'mas-cursos') { todosCursos = true; pintaCursos(); $$('#cursos th button')[8]?.focus({preventScroll: true}); }
   else if (b.id === 'bandeja') abre('#d-elec');
   else if (b.id === 'mas') { const n = est.ver; est.ver += 24; pinta(); $$('#lista .elige')[n]?.focus({preventScroll: true}); }
   else if (b.id === 'limpiar') pon({q: '', idioma: '', uni: '', ciudad: '', area: ''});
@@ -202,21 +232,22 @@ fc.addEventListener('submit', e => {
   e.preventDefault(); const d = new Date(fc.dia.value + 'T12:00'), er = $('#cita-error');
   er.hidden = d.getDay() % 6 !== 0;
   if (!er.hidden) { er.textContent = 'La oficina abre de lunes a viernes. Elige otro día.'; return fc.dia.focus(); }
-  window.open(wa(`Hola, soy ${fc.nombre.value.trim()}. Quiero una cita para estudiar en China el ${d.toLocaleDateString('es', {weekday: 'long', day: 'numeric', month: 'long'})}. Mi situación: ${fc.nivel.value.toLowerCase()}.`), '_blank', 'noopener');
+  window.open(wa(`Hola, soy ${fc.nombre.value.trim()}. Quiero una cita para estudiar en China el ${d.toLocaleDateString('es', {weekday: 'long', day: 'numeric', month: 'long'})}. Mi situación: ${fc.nivel.value.toLowerCase()}. Me interesa: ${fc.plan.value.toLowerCase()}.`), '_blank', 'noopener');
 });
 
 // ---- Arranque
 $('#f-uni').innerHTML += U.map(u => `<option value="${u.id}">${u.nombre}</option>`).join('');
 $('#f-ciudad').innerHTML += [...new Set(U.map(u => u.ciudad))].sort().map(c => `<option>${c}</option>`).join('');
 $('#f-area').innerHTML += Object.entries(AREAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-$('#c-uni').innerHTML = U.filter(u => u.res).map(u => `<option value="${u.id}">${u.nombre}</option>`).join(''); $('#c-uni').value = 'HEU';
+opciones(); ciudad();
 $('#fuentes').innerHTML = U.map(u => `<li><a href="${u.web}" target="_blank" rel="noopener">${u.nombre}</a>, ${u.curso ? (/\d/.test(u.curso) ? 'curso ' : '') + u.curso : 'precio pendiente de confirmar'}</li>`).join('');
 $$('[data-n]').forEach(e => { const [n, i] = e.dataset.n.split('-'); e.textContent = P.filter(p => p.nivel === n && p.idioma === i).length; });
 $('[data-cambio]').textContent = C.cambio; $('[data-oficina]').textContent = C.oficina; $('[data-horario]').textContent = C.horario; $('[data-tel]').textContent = C.telefono; for (const a of $$('[data-wa]')) { a.target = '_blank'; a.rel = 'noopener'; a.href = wa('Hola, quiero información para estudiar en China.'); }
-const url = new URLSearchParams(location.search), valido = {nivel: 'BML', idioma: ['EN', 'ZH'], uni: U.map(u => u.id), ciudad: U.map(u => u.ciudad), area: Object.keys(AREAS), orden: 'pn'};
+const url = new URLSearchParams(location.search), valido = {nivel: 'BM', idioma: ['EN', 'ZH'], uni: U.map(u => u.id), ciudad: U.map(u => u.ciudad), area: Object.keys(AREAS), orden: 'pn'};
 for (const [k, v] of Object.entries(valido)) if (url.get(k) && v.includes(url.get(k))) est[k] = url.get(k);
 est.q = (url.get('q') || '').slice(0, 60); $('#q').value = est.q;
-pinta(); pintaUnis(); pintaPedidas(); pintaElec(); calcula();
+pinta(); pintaCursos(); pintaUnis(); pintaVida(); pintaPedidas(); pintaElec(); calcula();
+if (url.get('nivel') === 'L') $('#idioma').scrollIntoView();   // enlaces compartidos antes de separar los cursos
 
 // ---- Menú móvil y sección activa
 const menu = (si) => { $('#menu').classList.toggle('abierto', si); $('#abre-menu').setAttribute('aria-expanded', si); $('#abre-menu').textContent = si ? 'Cerrar' : 'Menú'; };
